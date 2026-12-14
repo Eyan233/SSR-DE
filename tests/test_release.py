@@ -1,0 +1,35 @@
+from zipfile import ZipFile
+
+import pytest
+
+from tools.release import FILES, build_archive, check_text
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "test" + "@example" + ".org",
+        "X" + ":/private/file",
+        "sk" + "-" + "z" * 30,
+        "1" * 13,
+        "password" + "=12345678",
+    ],
+)
+def test_detects_unintended_content(text):
+    with pytest.raises(ValueError):
+        check_text("sample", text)
+
+
+def test_release_is_allowlisted_and_reproducible(tmp_path):
+    root = tmp_path / "sample"
+    for name in FILES:
+        path = root / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("example", encoding="utf-8")
+    (root / ".env").write_text("private", encoding="utf-8")
+    first = tmp_path / "first.zip"
+    assert build_archive(first, root) == build_archive(tmp_path / "second.zip", root)
+    with ZipFile(first) as archive:
+        assert archive.namelist() == ["SSR-DE/" + name for name in FILES]
+    with pytest.raises(FileExistsError):
+        build_archive(first, root)
