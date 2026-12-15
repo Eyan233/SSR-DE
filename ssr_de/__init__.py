@@ -1,4 +1,4 @@
-"""Soft Scheduling Rule Discovery and Exploitation (SSR-DE)."""
+"""SSR Discovery and Exploitation (SSR-DE) for online multi-agent transportation problems."""
 
 from .core import (
     CandidateAction,

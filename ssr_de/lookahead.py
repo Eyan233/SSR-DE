@@ -1,4 +1,4 @@
-"""Screen before simulation for cranes, rank after simulation for locomotives."""
+"""Short-horizon lookahead (Section 4.3). Screen crane actions or rank locomotive trips."""
 
 from math import isfinite
 from typing import NamedTuple
@@ -15,7 +15,7 @@ def shortlist_actions(scores, budget=4):
 
 
 def select_crane_action(scores, rollout, budget=4, min_save=0.0):
-    """S3. rollout(index) evaluates a visible-task continuation on a copy."""
+    """Algorithm S3. rollout(index) evaluates a visible-task continuation on a copy."""
     selected = shortlist_actions(scores, budget)
     if len(selected) == 1:
         return 0
@@ -42,7 +42,7 @@ def valid(forecast):
 
 
 def confirm_trip(index, forecasts, paired_rollout, scenarios, *, gap_cost=3000.0, min_saving=100.0):
-    """S4. Compare on the same scenarios. Keep a_0 on a failed comparison."""
+    """Algorithm S4. Compare on the same scenarios. Keep a_0 on a failed comparison."""
     if index == 0:
         return 0
     mine, base = forecasts[index], forecasts[0]

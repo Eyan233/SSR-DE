@@ -1,4 +1,4 @@
-"""Per-episode evaluation of pure kernels with optional result reuse."""
+"""Reuse-Based Hybrid Evaluation (Section 4.4). The examples use a per-episode cache."""
 
 from functools import lru_cache
 from importlib import import_module
@@ -32,12 +32,16 @@ def windows(stretches, r0, r1, near, far, start, duration, eps):
     return output
 
 
-class Kernels:
-    """All cache keys contain the complete immutable input of the calculation."""
+class ReuseBasedHybridEvaluation:
+    """Compare Original, Reuse and Reuse + Hybrid on the same example inputs."""
+
+    LABELS = {"original": "Original", "reuse": "Reuse", "hybrid": "Reuse + Hybrid"}
 
     def __init__(self, mode="original"):
-        if mode not in ("original", "reuse", "hybrid"):
+        if mode not in self.LABELS:
             raise ValueError("Unknown implementation")
+        self.implementation = mode
+        self.label = self.LABELS[mode]
         check, track = conflict, windows
         if mode == "hybrid":
             try:
@@ -52,3 +56,7 @@ class Kernels:
             track = lru_cache(maxsize=512)(track)
         self.conflict = check
         self.windows = track
+
+
+# Earlier releases imported this class as Kernels.
+Kernels = ReuseBasedHybridEvaluation

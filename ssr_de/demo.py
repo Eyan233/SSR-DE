@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from .acceleration import Kernels
+from .acceleration import ReuseBasedHybridEvaluation
 from .core import (
     CandidateAction,
     Environment,
@@ -55,12 +55,12 @@ class CraneCase(Environment):
         self.t = self.tardiness = 0
         self.positions = (0, 12)
         self.done = ()
-        self.kernels = Kernels()
+        self.kernels = ReuseBasedHybridEvaluation()
 
     @contextmanager
     def acceleration(self, selector, implementation):
         previous = self.kernels
-        self.kernels = Kernels(implementation)
+        self.kernels = ReuseBasedHybridEvaluation(implementation)
         try:
             yield
         finally:
@@ -202,7 +202,7 @@ class TripRule(SoftSchedulingRule):
 
 def locomotive_example(mode="original"):
     """One event with three distinct trips and a reserved junction."""
-    kernels = Kernels(mode)
+    kernels = ReuseBasedHybridEvaluation(mode)
     state = ObservedState(0, (4, 6, 8), (0,), (("junction", 2, 4),))
     library = RuleLibrary([TripRule("close", (4, 6)), TripRule("far", (8, 6))], candidate_limit=12)
     actions = library.candidates(None, state)

@@ -1,9 +1,19 @@
 import pytest
 
-from ssr_de.acceleration import Kernels
+from ssr_de.acceleration import Kernels, ReuseBasedHybridEvaluation
 from ssr_de.crane_rules import FIFONearest
 from ssr_de.demo import CraneCase, Task, crane_example, locomotive_example
 from ssr_de.lookahead import Forecast, confirm_trip, select_crane_action
+
+
+def test_paper_implementation_names():
+    assert Kernels is ReuseBasedHybridEvaluation
+    assert ReuseBasedHybridEvaluation.LABELS == {
+        "original": "Original",
+        "reuse": "Reuse",
+        "hybrid": "Reuse + Hybrid",
+    }
+    assert Kernels("reuse").label == "Reuse"
 
 
 def test_rollout_uses_only_announced_tasks():

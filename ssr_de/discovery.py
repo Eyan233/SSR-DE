@@ -1,4 +1,4 @@
-"""Offline rule discovery on aligned training cases (Eqs. 12 and 13)."""
+"""LLM-Assisted Rule Discovery (Section 4.2). Evaluate proposed rules with Eqs. 12 and 13."""
 
 from dataclasses import dataclass
 from math import isfinite

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ssr-de"
 version = "0.1.0"
-description = "Soft Scheduling Rule Discovery and Exploitation for online multi-agent transportation"
+description = "Discovering and Exploiting Soft Scheduling Rules for Online Multi-Agent Transportation Problems"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24"]

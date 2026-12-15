@@ -6,11 +6,23 @@ A soft scheduling rule returns a ranked list. A scheduler can choose a lower-ran
 action when a short simulation predicts a better outcome. The library and the
 scorer stay fixed during online dispatch.
 
-This anonymous research package contains the decision loop, shared-library
+This research package contains the decision loop, shared-library
 retention criterion, ranking features, policy updates, action selection routines,
 optional Rust kernels and two small synthetic examples. The examples demonstrate
 the method. They cannot reproduce the industrial tables without the restricted
 simulators, cases, learned rules and checkpoints.
+
+The paper studies overhead crane scheduling (MAPD-NC) and locomotive scheduling
+(MAPD-CC). The examples use the same decision interface on synthetic inputs.
+See [the notation and implementation guide](REPRODUCIBILITY.md) for the scope of each example.
+
+## 3D scheduling simulator
+
+[Open the dashboard guide](dashboard/README.md) for the bilingual simulator.
+On Windows, run `dashboard/start.cmd` with Python, NumPy and Node.js installed.
+On other systems, run `npm ci` and `npm start` inside `dashboard/` after installing
+the Python dependencies. Choose a synthetic case and compare four solvers with
+synchronized 3D playback, events, trajectories and Gantt charts.
 
 ## Quick start
 
@@ -28,7 +40,7 @@ The examples run locally without API keys or an optimizer license. Each prints
 one JSON record. Look for a crane objective of 29 and a locomotive selection at
 index 2 with rank 2 under both rules. Neither rule puts that trip first.
 
-## Optional native acceleration
+## Reuse-Based Hybrid Evaluation
 
 With Rust, Cargo and a compatible C toolchain installed, run the following from
 the source root. The build uses the locked dependencies and places the extension
@@ -46,16 +58,17 @@ the Rust project. Installing just the Python wheel does not build native code.
 ## Read the code
 
 - [Rule representation and dispatch](ssr_de/core.py) defines the public API.
-- [Offline discovery](ssr_de/discovery.py) evaluates proposals and retains rules.
+- [LLM-Assisted Rule Discovery](ssr_de/discovery.py) evaluates proposals and retains rules.
   [Prompt construction](ssr_de/prompts.py) illustrates a bounded parameter search.
 - [Rule support and scoring](ssr_de/scoring.py) implements the network and its update.
-- [Lookahead](ssr_de/lookahead.py) implements screening and paired trip confirmation.
+- [Learning- and Lookahead-Guided Rule Exploitation](ssr_de/lookahead.py) implements screening and paired trip confirmation.
+- [Reuse-Based Hybrid Evaluation](ssr_de/acceleration.py) reuses results and calls Rust for repeated checks.
 - [Worked cases](ssr_de/demo.py) shows the simulator callbacks.
 - [Paper mapping and experimental scope](REPRODUCIBILITY.md) explains the notation,
   examples and implementation variants.
 
 ## Distribution
 
-This is an anonymous review package. No public redistribution license has been
+No public redistribution license has been
 granted. Confirm the code license and third-party permissions before publishing.
 See [security and privacy](SECURITY.md) and [contributing](CONTRIBUTING.md).

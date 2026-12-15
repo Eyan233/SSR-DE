@@ -44,7 +44,11 @@ def test_legacy_constructor_and_fallback_trace():
 
     loop = DispatchLoop(SimpleNamespace(candidates=lambda *args: candidates), Second())
     assert loop.decide(SimpleNamespace(execute=lambda x: x.key == a.key), SimpleNamespace(t=9))
-    event = loop.trace[0].as_dict()
+    record = loop.trace[0]
+    event = record.as_dict()
+    assert record.candidate_count == event["candidate_count"] == 2
+    assert record.selected_index == record.chosen == 1
+    assert record.executed_index == record.executed == 0
     assert (event["selected_index"], event["executed_index"]) == (1, 0)
     assert event["rule_ranks"] == {"rule": 1}
 

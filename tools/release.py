@@ -17,6 +17,21 @@ ssr_de/__init__.py ssr_de/__main__.py ssr_de/acceleration.py ssr_de/core.py
 ssr_de/crane_rules.py ssr_de/demo.py ssr_de/discovery.py ssr_de/lookahead.py
 ssr_de/prompts.py ssr_de/scoring.py
 tests/test_dispatch.py tests/test_rules.py tests/test_release.py tools/release.py
+dashboard/__init__.py
+dashboard/__main__.py
+dashboard/simulation.py
+dashboard/start.cmd
+dashboard/README.md
+dashboard/package.json
+dashboard/package-lock.json
+dashboard/test_motion.mjs
+dashboard/public/index.html
+dashboard/public/style.css
+dashboard/src/app.js
+dashboard/src/motion.js
+dashboard/src/scene.js
+dashboard/src/iron.js
+tests/test_dashboard.py
 """.split()
     )
 )

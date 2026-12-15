@@ -1,19 +1,28 @@
 # From the paper to the implementation
 
+## SSR Discovery and Exploitation (SSR-DE)
+
+- **LLM-Assisted Rule Discovery** (Section 4.2, Algorithm S1). `discover_rules` evaluates rules on learning cases. The synthetic example uses reviewed proposals.
+- **Learning- and Lookahead-Guided Rule Exploitation** (Section 4.3, Algorithms 1 and S2–S4). The scorer screens crane assignments or ranks locomotive trips. The decoder can reject the preferred action and try the remaining candidates.
+- **Reuse-Based Hybrid Evaluation** (Section 4.4, Section S7). `ReuseBasedHybridEvaluation` in `ssr_de.acceleration` implements the evaluation options for the examples. `Kernels` remains a compatibility alias.
+
 ## Notation
 
 | Paper | Python interface | Meaning |
 | --- | --- | --- |
-| Eq. (1), s_t = (J_t, Z_t, B_t) | `ObservedState.announced_tasks`, `physical_state`, `commitments` | Only information available by event time t |
+| Eq. (1), s_t = (J_t, Z_t, B_t) | `ssr_de.demo.ObservedState` fields `announced_tasks`, `physical_state`, `commitments` | Only information available by event time t |
 | Eq. (8), μ_h, λ_h, L_h | `SoftSchedulingRule.propose(env, state)`, `parameters` | Executable logic, bounded parameters and ordered output |
 | (i, ω, η) | `CandidateAction(agent=..., operations=..., timing_hints=...)` | Agent, ordered operations and optional timing hints |
-| Eqs. (12–13), M and D, S1 | `discover_rules`, `Feedback.mean_cost`, `library_cost` | Mean rule cost and mean per-case minimum |
-| Eq. (14), R, K, A_t, S2 | `RuleLibrary.rules`, `candidate_limit`, `merge_actions` | Heads first, then full lists, up to K distinct keys |
+| Eqs. (12–13), M and D, Algorithm S1 | `discover_rules`, `Feedback.mean_cost`, `library_cost` | Mean rule cost and mean per-case minimum |
+| Eq. (14), R, K, A_t, Algorithm S2 | `RuleLibrary.rules`, `candidate_limit`, `merge_actions` | Heads first, then full lists, up to K distinct keys |
 | Eq. (15), r_h, u_h, p | `rule_ranks`, `rule_features` | First rank, reciprocal rank and fraction of supporting rules |
 | Eqs. (16–17), θ | `score_actions`, `train_group` | Parameter keys W, b, w, c, beta |
-| Eqs. (18–19), S3 | `shortlist_actions`, `select_crane_action` | Evaluate the reference and shortlisted alternatives |
-| S4, z_t(a) = (v, g, c) | `Forecast(violations, shortages, operating_cost)` | Missed fillings plus violations, supply gaps, cost |
-| S4 | `select_locomotive_action`, `confirm_trip` | Rank forecasts, then compare paired scenarios |
+| Eqs. (18–19), Algorithm S3 | `shortlist_actions`, `select_crane_action` | Evaluate the reference and shortlisted alternatives |
+| Algorithm S4, z_t(a) = (v, g, c) | `Forecast(violations, shortages, operating_cost)` | Missed fillings plus violations, supply gaps, cost |
+| Algorithm S4 | `select_locomotive_action`, `confirm_trip` | Rank forecasts, then compare paired scenarios |
+| Eq. (19), preferred action â_t | `Decision.selected_index` | Index selected before the safe decoder runs |
+| Eqs. (7), (9), dispatched action a_t | `Decision.executed_index` | Index accepted by the decoder, or −1 if no action was committed |
+| Eq. (14), size of A_t | `Decision.candidate_count` | Number of distinct candidate actions after merging and truncation |
 | Algorithm 1 | `DispatchLoop.decide`, `Environment.execute` | Select, check feasibility, commit or try the next candidate |
 
 An action key consists of the agent and operations. A crane block ID stands for
@@ -41,10 +50,27 @@ W, b, w, c in that order.
    junction reservation, a cost-based ranking callback and four paired delays.
    It illustrates the confirmation criterion. The industrial ranking model,
    network layout and 120-minute plant simulator are excluded.
-3. The original mode recomputes the example checks. Reuse caches pure calculations
-   within a case. Reuse-Hybrid (CLI `hybrid`) calls the compiled kernels with
+3. Original recomputes the example checks. Reuse caches pure calculations
+   within a case. Reuse + Hybrid (CLI `hybrid`) calls the compiled kernels with
    the same cache policy. The Rust module also includes the filling forecast
    tested separately. The example timings have no industrial interpretation.
+
+## Timing labels
+
+The example CLI illustrates the three strategies in Table 3. Table S10 also
+includes a reference implementation. The industrial column names reflect
+the measurement scripts and are preserved for replay.
+
+| Paper label | Synthetic CLI | Industrial timing.csv prefix |
+| --- | --- | --- |
+| Original | `original` | `original` |
+| Reuse | `reuse` | `reuse` |
+| Reference hybrid (Table S10 only) | No separate demo | `hybrid` |
+| Reuse + Hybrid | `hybrid` | `generated` |
+
+The two industrial hybrid implementations differ in their compiled routines.
+Both use the same result reuse strategy. The synthetic CLI does not load the
+industrial routines or reproduce their timings.
 
 ## Replacing the examples
 

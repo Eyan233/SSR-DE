@@ -1,4 +1,4 @@
-"""Online rule exploitation in Soft Scheduling Rule Discovery and Exploitation (SSR-DE).
+"""Learning- and Lookahead-Guided Rule Exploitation in SSR-DE (Section 4.3).
 
 Offline discovery supplies a library of executable soft scheduling rules. During
 evaluation the library is fixed. Each rule ranks candidate actions at a decision
@@ -74,14 +74,14 @@ Param = RuleParameter
 
 
 class SoftSchedulingRule:
-    """A soft rule mu_h(s_t; lambda_h): state -> proposals in order of preference. Subclasses implement `propose`."""
+    """Soft scheduling rule mu_h(s_t; lambda_h) returning ranked list L_h (Eq. 8)."""
 
     name = "rule"
 
     def __init__(self, **params):
-        self.params: dict[str, Param] = {}
+        self.params: dict[str, RuleParameter] = {}
         for k, v in params.items():
-            self.params[k] = v if isinstance(v, Param) else Param(v, v, v)
+            self.params[k] = v if isinstance(v, RuleParameter) else RuleParameter(v, v, v)
 
     @property
     def parameters(self):
@@ -192,29 +192,44 @@ class Decision:
     t: float
     n_cands: int
     chosen: int
-    executed: int  # index finally executed (the default when the chosen one was refused); -1 = none
+    executed: int  # First accepted move in decoder order, or -1 if none is feasible.
     by: dict[str, int]
     effect: dict[str, float]
 
     @property
+    def candidate_count(self) -> int:
+        """Size of the merged candidate list A_t (Eq. 14)."""
+        return self.n_cands
+
+    @property
+    def selected_index(self) -> int:
+        """Index of the preferred action, before decoding (Eq. 19)."""
+        return self.chosen
+
+    @property
+    def executed_index(self) -> int:
+        """Index of the dispatched action a_t, or -1 if no move was feasible."""
+        return self.executed
+
+    @property
     def rule_ranks(self):
+        """One-based ranks of the dispatched action (Eq. 15)."""
         return {name: index + 1 for name, index in self.by.items()}
 
     def as_dict(self):
         """Public decision fields. Candidate indices start at zero for a_0."""
         return dict(
             time=self.t,
-            candidate_count=self.n_cands,
-            selected_index=self.chosen,
-            executed_index=self.executed,
+            candidate_count=self.candidate_count,
+            selected_index=self.selected_index,
+            executed_index=self.executed_index,
             rule_ranks=self.rule_ranks,
             effect=self.effect,
         )
 
 
 class DispatchLoop:
-    """One decision of the cycle: candidates from the library, the selector's choice, execution by the decoder (the
-    default action if the choice is refused), and the record of the execution effect."""
+    """Algorithm 1. Try the preferred action, then the remaining actions in merge order."""
 
     def __init__(self, library: RuleLibrary, selector: Selector, record: bool = True):
         self.library, self.selector, self.record = library, selector, record
@@ -267,7 +282,7 @@ def run_episode(
     *,
     implementation: str = "original",
 ):
-    """Run one episode using original Python, reuse in Python, or reuse plus compiled kernels.
+    """Run one episode with optional Reuse-Based Hybrid Evaluation (Section 4.4).
 
     The original path has no accelerator dependency. Reuse and hybrid are opt-in for the
     supported transport environments. Run concurrent episodes in separate processes.
@@ -315,5 +330,5 @@ def rule_usage(trace: list[Decision]) -> dict[str, Any]:
             u["top"] += rank == 1
     n = max(1, len(trace))
     return dict(
-        rules=use, decisions=len(trace), refused=sum(d.executed != d.chosen for d in trace) / n
+        rules=use, decisions=len(trace), refused=sum(d.executed_index != d.selected_index for d in trace) / n
     )
