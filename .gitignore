@@ -1,4 +1,4 @@
-# Deny by default. Keep in sync with tools/release.py.
+# Deny by default. The public PDFs stay outside the source archive.
 *
 !/.github/
 !/.github/workflows/
@@ -12,6 +12,9 @@
 !/.gitignore
 !/CONTRIBUTING.md
 !/README.md
+!/paper/
+!/paper/SSR-DE.pdf
+!/paper/SSR-DE-supplement.pdf
 !/REPRODUCIBILITY.md
 !/SECURITY.md
 !/native/Cargo.lock

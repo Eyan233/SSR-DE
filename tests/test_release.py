@@ -37,6 +37,14 @@ def test_release_is_allowlisted_and_reproducible(tmp_path):
 
 
 @pytest.mark.skipif(not (ROOT / ".git").exists(), reason="Requires a Git checkout")
-def test_tracked_files_match_release_manifest():
+def test_tracked_files_match_source_manifest_and_public_papers():
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
-    assert set(tracked.decode().split("\0")[:-1]) == set(FILES)
+    papers = {"paper/SSR-DE.pdf", "paper/SSR-DE-supplement.pdf"}
+    assert set(tracked.decode().split("\0")[:-1]) == set(FILES) | papers
+    assert papers.isdisjoint(FILES)
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    for name in papers:
+        assert f"]({name})" in readme
+        assert not (ROOT / name).is_symlink()
+        with (ROOT / name).open("rb") as stream:
+            assert stream.read(5) == b"%PDF-"

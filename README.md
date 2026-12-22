@@ -2,6 +2,8 @@
 
 **Discovering and Exploiting Soft Scheduling Rules for Online Multi-Agent Transportation Problems**
 
+[Preprint (PDF)](paper/SSR-DE.pdf) · [Supplementary material (PDF)](paper/SSR-DE-supplement.pdf)
+
 A soft scheduling rule returns a ranked list. A scheduler can choose a lower-ranked
 action when a short simulation predicts a better outcome. The library and the
 scorer stay fixed during online dispatch.
