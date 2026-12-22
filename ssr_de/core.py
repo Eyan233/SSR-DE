@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import time
 from collections.abc import Hashable, Sequence
+from copy import copy
 from dataclasses import dataclass, field
+from itertools import chain, islice
 from typing import Any
 
 
@@ -19,7 +21,6 @@ class CandidateAction:
     """Action (i, omega, eta). A block ID can encode a full sequence of operations.
 
     Timing hints are optional. The first occurrence of a key supplies its hints.
-    The third positional argument preserves the original simulator interface.
     """
 
     agent: Hashable
@@ -42,12 +43,12 @@ class CandidateAction:
 
     @property
     def task(self):
-        """Legacy alias for the operation sequence."""
+        """Block or operation sequence assigned to the agent."""
         return self.operations
 
 
 class Proposal(CandidateAction):
-    """Compatibility constructor for existing executable rules."""
+    """Construct an action using a task identifier."""
 
     def __init__(self, agent, task, info=None, *, timing_hints=None):
         super().__init__(
@@ -108,18 +109,19 @@ def merge_actions(ranked_lists, rule_names, candidate_limit):
     Keep collecting support for retained keys even after reaching K. Work on
     copies so reusing a rule output cannot leak ranks between decision events.
     """
-    from copy import copy
-    from itertools import chain
-
     if candidate_limit < 1 or len(ranked_lists) != len(rule_names):
         raise ValueError("Use a positive K and one name per list")
     if len(set(rule_names)) != len(rule_names):
         raise ValueError("Rule names must be distinct for rank attribution")
     rows = list(zip(rule_names, ranked_lists))
     heads = ((name, 0, actions[0]) for name, actions in rows if actions)
-    entries = ((name, j, a) for name, actions in rows for j, a in enumerate(actions))
+    tails = (
+        (name, j, action)
+        for name, actions in rows
+        for j, action in enumerate(islice(actions, 1, None), start=1)
+    )
     retained = {}
-    for name, index, action in chain(heads, entries):
+    for name, index, action in chain(heads, tails):
         key = action.key
         if key not in retained:
             if len(retained) >= candidate_limit:
@@ -141,9 +143,8 @@ class RuleLibrary:
             raise ValueError("Specify candidate_limit only once")
         self.rules = list(rules)
         self.default = default
-        self.candidate_limit = (
-            (16 if n_max is None else n_max) if candidate_limit is None else candidate_limit
-        )
+        limit = candidate_limit if candidate_limit is not None else n_max
+        self.candidate_limit = 16 if limit is None else limit
 
     @property
     def n_max(self):
@@ -246,14 +247,10 @@ class DispatchLoop:
         i = self.selector.select(env, state, cands)
         if not 0 <= i < len(cands):
             raise IndexError("Invalid action index")
-        if i != 0 and hasattr(
-            env, "screen"
-        ):  # the domain's safety layer may send a deviation back to the default action
+        if i != 0 and hasattr(env, "screen"):
             i = env.screen(state, cands, i)
         self.decide_s += time.perf_counter() - d0
         executed = -1
-        # the choice, else the default action, else the rest in merged candidate order (as the rule itself would try
-        # its next trip when one cannot be committed)
         for j in [i] + [k for k in range(len(cands)) if k != i]:
             if env.execute(cands[j]):
                 executed = j
@@ -320,8 +317,7 @@ def _run_episode(env: Environment, library: RuleLibrary, selector: Selector, rec
 
 
 def rule_usage(trace: list[Decision]) -> dict[str, Any]:
-    """Execution-effect feedback on the library: how often each rule's proposal was executed, at which rank, and how
-    often the selector's choice was refused (fell back to the default)."""
+    """Count executed proposals, first choices and decoder rejections."""
     use: dict[str, dict[str, float]] = {}
     for d in trace:
         for name, rank in d.rule_ranks.items():
@@ -330,5 +326,7 @@ def rule_usage(trace: list[Decision]) -> dict[str, Any]:
             u["top"] += rank == 1
     n = max(1, len(trace))
     return dict(
-        rules=use, decisions=len(trace), refused=sum(d.executed_index != d.selected_index for d in trace) / n
+        rules=use,
+        decisions=len(trace),
+        refused=sum(d.executed_index != d.selected_index for d in trace) / n,
     )

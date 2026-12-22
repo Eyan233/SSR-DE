@@ -24,6 +24,9 @@ def test_merge_heads_ranks_hints_and_limit():
     assert merged[-1].rule_ranks == {"a": 2, "b": 2}
     assert not merged[-1].is_first_choice
     assert not a.rule_ranks
+    assert not c.rule_ranks
+    assert merge_actions([[c]], ["other"], 1)[0].rule_ranks == {"other": 1}
+    assert merged[-1].rule_ranks == {"a": 2, "b": 2}
     small = merge_actions(rows, names, 1)
     assert len(small) == 1 and small[0].rule_ranks == {"a": 1, "b": 3}
     lib = RuleLibrary([SimpleNamespace(name=name) for name in names])
@@ -33,7 +36,7 @@ def test_merge_heads_ranks_hints_and_limit():
     assert merge_actions([[]], ["empty"], 2) == []
 
 
-def test_legacy_constructor_and_fallback_trace():
+def test_decoder_fallback_records_the_executed_action():
     a = Proposal(agent="A", task=3)
     assert a.operations == 3
     candidates = merge_actions([[a, action(4)]], ["rule"], 2)

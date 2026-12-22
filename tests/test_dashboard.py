@@ -42,3 +42,20 @@ def test_solvers_change_the_schedule():
     for case in ("CR-01", "RL-01"):
         orders = {tuple(j["id"] for j in solve(case, m)["jobs"]) for m in METHODS}
         assert len(orders) >= 3
+
+
+def test_private_replays_require_opt_in(tmp_path, monkeypatch):
+    from dashboard import __main__ as server
+
+    index = {
+        "RL1-00": {"ssr": 1},
+        "RL1-01": ["ssr"],
+        "RL1-02": {"ssr": 0},
+        "RL1-03": {"unknown": 1},
+        "other": {"fifo": 1},
+    }
+    (tmp_path / "index.json").write_text(json.dumps(index), encoding="utf-8")
+    monkeypatch.setattr(server, "REPLAYS", None)
+    assert server.catalog() == {}
+    monkeypatch.setattr(server, "REPLAYS", tmp_path.resolve())
+    assert server.catalog() == {"RL1-00": {"ssr": 1}}

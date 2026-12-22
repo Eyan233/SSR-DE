@@ -6,15 +6,12 @@ A soft scheduling rule returns a ranked list. A scheduler can choose a lower-ran
 action when a short simulation predicts a better outcome. The library and the
 scorer stay fixed during online dispatch.
 
-This research package contains the decision loop, shared-library
-retention criterion, ranking features, policy updates, action selection routines,
-optional Rust kernels and two small synthetic examples. The examples demonstrate
-the method. They cannot reproduce the industrial tables without the restricted
-simulators, cases, learned rules and checkpoints.
-
-The paper studies overhead crane scheduling (MAPD-NC) and locomotive scheduling
-(MAPD-CC). The examples use the same decision interface on synthetic inputs.
-See [the notation and implementation guide](REPRODUCIBILITY.md) for the scope of each example.
+This package implements rule retention, candidate ranking, policy updates,
+lookahead and optional Rust kernels. Two synthetic examples illustrate
+overhead crane scheduling (MAPD-NC) and locomotive scheduling (MAPD-CC).
+The industrial simulators, cases, learned rules and checkpoints are private.
+See the [implementation guide](REPRODUCIBILITY.md) for the paper notation,
+evaluation protocol and scope of the examples.
 
 ## 3D scheduling simulator
 
@@ -69,6 +66,5 @@ the Rust project. Installing just the Python wheel does not build native code.
 
 ## Distribution
 
-No public redistribution license has been
-granted. Confirm the code license and third-party permissions before publishing.
+No public redistribution license has been granted.
 See [security and privacy](SECURITY.md) and [contributing](CONTRIBUTING.md).

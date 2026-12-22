@@ -34,7 +34,13 @@ def estimate(env, b, c):
     )
 
 
-class FIFONearest(SoftSchedulingRule):
+class _CraneRule(SoftSchedulingRule):
+    def estimates(self, env, state):
+        limit = int(self.parameter_value("k"))
+        return [estimate(env, block, crane) for block, crane in known_pairs(env, state, limit)]
+
+
+class FIFONearest(_CraneRule):
     """Plant practice: the earliest released block, served by the nearest free crane."""
 
     name = "fifo_nearest"
@@ -43,13 +49,12 @@ class FIFONearest(SoftSchedulingRule):
         super().__init__(k=RuleParameter(k, 1, 32))
 
     def propose(self, env, state):
-        out = [
-            estimate(env, b, c) for b, c in known_pairs(env, state, int(self.parameter_value("k")))
-        ]
-        return sorted(out, key=lambda p: (p.info["release"], p.info["empty"]))
+        return sorted(
+            self.estimates(env, state), key=lambda p: (p.info["release"], p.info["empty"])
+        )
 
 
-class EDDEarliestEnd(SoftSchedulingRule):
+class EDDEarliestEnd(_CraneRule):
     """Earliest due date first; among cranes, the one that finishes the block earliest."""
 
     name = "edd_earliest_end"
@@ -58,13 +63,10 @@ class EDDEarliestEnd(SoftSchedulingRule):
         super().__init__(k=RuleParameter(k, 1, 32))
 
     def propose(self, env, state):
-        out = [
-            estimate(env, b, c) for b, c in known_pairs(env, state, int(self.parameter_value("k")))
-        ]
-        return sorted(out, key=lambda p: (p.info["due"], p.info["end"]))
+        return sorted(self.estimates(env, state), key=lambda p: (p.info["due"], p.info["end"]))
 
 
-class WeightedCompletion(SoftSchedulingRule):
+class WeightedCompletion(_CraneRule):
     """Composite urgency: tardiness + w_end x completion + w_empty x empty travel; bounded weights, tuned by feedback."""
 
     name = "weighted_completion"
@@ -78,10 +80,6 @@ class WeightedCompletion(SoftSchedulingRule):
         )
 
     def propose(self, env, state):
-        out = [
-            estimate(env, b, c) for b, c in known_pairs(env, state, int(self.parameter_value("k")))
-        ]
-
         def score(p):
             return (
                 2 * p.info["tardiness"]
@@ -90,7 +88,7 @@ class WeightedCompletion(SoftSchedulingRule):
                 - self.parameter_value("w_slack") * min(0.0, p.info["slack"])
             )
 
-        return sorted(out, key=score)
+        return sorted(self.estimates(env, state), key=score)
 
 
 def seed_library(candidate_limit=16):

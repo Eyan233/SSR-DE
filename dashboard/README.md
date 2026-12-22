@@ -6,13 +6,13 @@
 Windows 可双击 dashboard/start.cmd。第一次运行会用 npm ci 安装前端依赖。
 如果已经启动服务，直接访问 http://localhost:8765 即可。关闭终端或按 Ctrl+C 停止服务。
 
-- 如果本地配置了机车回放，启动时显示第一套案例路网。选择路网、案例和方法后点击「载入回放」。回到起点可从零播放。
+- 默认运行合成案例。如需机车回放，启动前将环境变量 `SSR_REPLAYS` 设为可信的本地回放目录。选择路网、案例和方法后点击「载入回放」。回到起点可从零播放。
 - 点击「高炉出铁」或「进铁线天车」，用「下次出铁」或「下次吊运」跳转。重复点击视角按钮可回到全景。选择跟随视角可以观察机车过岔。
 - 拖动三维场景旋转，右键平移，滚轮缩放。点击设备编号查看位置相关指标。点击甘特条可跳转到对应时间。
 - 下方切换甘特图、天车纵向位置、机车累计里程、两车中心间距或决策记录。时间轴和事件均使用仿真时间。
 - 在机车回放中，点击派车事件可查看作业站点、罐车、轨段和时间。导出的 JSON 包含完整的路网和运动数据，请将工业案例保留在本地。
 - 机车回放按原始节点坐标和站点偏移量绘图。高炉和共用天车按装卸时间窗进行三维示意，天车动作不参与调度求解。
-- 机车回放按相同案例比较目标值、损失数、运输里程和运行成本。合成案例则比较完工时间、延误和求解耗时。
+- 机车回放按相同案例比较目标值、损失数、运输里程和运行成本。评价目标为运行成本加上每次损失 10,000 元的惩罚。合成案例则比较完工时间、延误和求解耗时。
 - 公开发行包不带私有回放文件。没有本地数据时，界面标明「合成案例」，使用简化的示例路网。
 
 ## Run from source
@@ -36,16 +36,17 @@ from the tracked source. The Python package wheel alone excludes this module.
 
 ## Optional local rail replay
 
-The server reads a local replay index and compressed traces from the directory
-specified by SSR_REPLAYS, defaulting to results/dashboard in the parent of
-the repository. Keep the archive and all exported replay JSON outside the
-public release. GET /cases lists available cases and solvers. The server
-never needs to upload a case or access an external service.
+By default the server exposes only synthetic examples. To enable a private
+replay, set SSR_REPLAYS to a trusted directory containing the local index
+and compressed traces before starting the server. All local browser clients
+can read those traces while the server is active. Keep them outside the
+repository. GET /cases lists the available replay cases and solvers.
 
 Use the top view to inspect tracks or follow either locomotive. The BF and IL
 views show schematic equipment. The animation uses the simulator's filling
 and unloading windows. Crane handling is illustrative and does not change
-any dispatch decision. The timeline includes return moves still in progress
+any dispatch decision. The rail evaluation adds 10,000 CNY per lost load to operating cost.
+The timeline includes return moves still in progress
 at the production cutoff. Distances use the simulator's arc lengths, and
 separation uses the centre-to-centre distance in the original coordinates.
 

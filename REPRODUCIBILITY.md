@@ -4,7 +4,7 @@
 
 - **LLM-Assisted Rule Discovery** (Section 4.2, Algorithm S1). `discover_rules` evaluates rules on learning cases. The synthetic example uses reviewed proposals.
 - **Learning- and Lookahead-Guided Rule Exploitation** (Section 4.3, Algorithms 1 and S2–S4). The scorer screens crane assignments or ranks locomotive trips. The decoder can reject the preferred action and try the remaining candidates.
-- **Reuse-Based Hybrid Evaluation** (Section 4.4, Section S7). `ReuseBasedHybridEvaluation` in `ssr_de.acceleration` implements the evaluation options for the examples. `Kernels` remains a compatibility alias.
+- **Reuse-Based Hybrid Evaluation** (Sections 4.4 and S2.4). `ReuseBasedHybridEvaluation` in `ssr_de.acceleration` implements the evaluation options for the examples.
 
 ## Notation
 
@@ -34,11 +34,6 @@ Use `Decision.as_dict()` for analysis. An executed index of -1 means no move was
 committed. To measure non-first choices, exclude uncommitted events, then count
 executed actions with no 1 in their rule ranks.
 
-Older scripts can use `Proposal(agent, task, info)`, `Param`, `n_max` and `p()`.
-The compatibility fields `Decision.by` and `info["_by"]` use zero-based positions.
-Use `rule_ranks` in new analyses. The old network keys W1, b1, w2, b2 correspond to
-W, b, w, c in that order.
-
 ## What runs
 
 1. The synthetic crane example evaluates reviewed rules on two learning cases,
@@ -55,17 +50,30 @@ W, b, w, c in that order.
    the same cache policy. The Rust module also includes the filling forecast
    tested separately. The example timings have no industrial interpretation.
 
+## Experimental protocol
+
+Table 4 compares six baselines on 48 crane cases and 64 locomotive cases.
+The crane cases combine four bays, six nested task prefixes and two notice
+windows. Paired tests use one observation per bay for cranes and one per case
+for locomotives. For rail, the loss penalty is 100,000 CNY per load during
+training and 10,000 CNY when evaluating the recorded schedules.
+
+The main comparison averages five runs per stochastic method and case.
+Section S4.5 uses ten seeds on the same cases, including those first five.
+The separate seed-level analysis measures training variability with the
+test cases and rule libraries fixed. Deterministic methods run once per case.
+
 ## Timing labels
 
-The example CLI illustrates the three strategies in Table 3. Table S10 also
-includes a reference implementation. The industrial column names reflect
-the measurement scripts and are preserved for replay.
+The CLI illustrates the three strategies in Table 3. Tables S8 and S9 also
+include a reference implementation. The last column identifies the timing
+fields in the supplementary material.
 
 | Paper label | Synthetic CLI | Industrial timing.csv prefix |
 | --- | --- | --- |
 | Original | `original` | `original` |
 | Reuse | `reuse` | `reuse` |
-| Reference hybrid (Table S10 only) | No separate demo | `hybrid` |
+| Reference hybrid (Tables S8 and S9) | No separate demo | `hybrid` |
 | Reuse + Hybrid | `hybrid` | `generated` |
 
 The two industrial hybrid implementations differ in their compiled routines.

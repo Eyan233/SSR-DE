@@ -106,7 +106,7 @@ const dictionary = {
   location: '当前轨段|Current track',
   gap: '直线车距|Centre distance',
   railSummary:
-    '目标值 = 运行成本 + 100,000 × 损失数。各方法使用同一案例和随机种子。|Objective = operating cost + 100,000 × lost loads. Methods use the same case and seed.',
+    '目标值 = 运行成本 + 10,000 × 损失数。各方法使用同一案例和随机种子。|Objective = operating cost + 10,000 × lost loads. Methods use the same case and seed.',
   replayGuide:
     '本地仿真回放。选择路网、测试案例和方法，载入回放。可用俯视图核对线路，或跟随机车观察过岔与摘挂。|Local simulation replay. Choose a map, case and method. Use the top view to inspect the network or follow a locomotive through switches and coupling operations.',
   railSource:

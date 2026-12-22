@@ -1,8 +1,9 @@
+import subprocess
 from zipfile import ZipFile
 
 import pytest
 
-from tools.release import FILES, build_archive, check_text
+from tools.release import FILES, ROOT, build_archive, check_text
 
 
 @pytest.mark.parametrize(
@@ -33,3 +34,9 @@ def test_release_is_allowlisted_and_reproducible(tmp_path):
         assert archive.namelist() == ["SSR-DE/" + name for name in FILES]
     with pytest.raises(FileExistsError):
         build_archive(first, root)
+
+
+@pytest.mark.skipif(not (ROOT / ".git").exists(), reason="Requires a Git checkout")
+def test_tracked_files_match_release_manifest():
+    tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
+    assert set(tracked.decode().split("\0")[:-1]) == set(FILES)

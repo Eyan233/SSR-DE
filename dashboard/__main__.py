@@ -21,17 +21,23 @@ ASSETS = {
 
 
 # Keep all industrial cases outside the distributable repository.
-REPLAYS = Path(os.getenv("SSR_REPLAYS", ROOT.parents[2] / "results" / "dashboard"))
+REPLAYS = Path(os.environ["SSR_REPLAYS"]).resolve() if os.getenv("SSR_REPLAYS") else None
 
 
 def catalog():
+    if REPLAYS is None:
+        return {}
     path = REPLAYS / "index.json"
-    if not path.is_file():
+    if not path.is_file() or path.resolve().parent != REPLAYS:
+        return {}
+    entries = json.loads(path.read_bytes())
+    if not isinstance(entries, dict):
         return {}
     return {
         case: methods
-        for case, methods in json.loads(path.read_bytes()).items()
+        for case, methods in entries.items()
         if re.fullmatch(r"RL[12]-[0-9]{2}", case)
+        and isinstance(methods, dict)
         and methods
         and set(methods) <= {"fifo", "edd", "nearest", "ssr"}
         and all(type(n) is int and n > 0 for n in methods.values())
@@ -55,7 +61,7 @@ class Handler(BaseHTTPRequestHandler):
             body = json.dumps(catalog()).encode()
         elif len(parts) == 4 and parts[1] == "solve" and parts[3] in catalog().get(parts[2], {}):
             path = REPLAYS / f"{parts[2]}-{parts[3]}.json.gz"
-            if not path.is_file():
+            if not path.is_file() or path.resolve().parent != REPLAYS:
                 return self.send_error(404)
             body = path.read_bytes()
             kind = "application/json"

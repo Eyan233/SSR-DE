@@ -58,5 +58,4 @@ class ReuseBasedHybridEvaluation:
         self.windows = track
 
 
-# Earlier releases imported this class as Kernels.
 Kernels = ReuseBasedHybridEvaluation
