@@ -4,6 +4,8 @@ from ssr_de.acceleration import Kernels, ReuseBasedHybridEvaluation
 from ssr_de.crane_rules import FIFONearest
 from ssr_de.demo import CraneCase, Task, crane_example, locomotive_example
 from ssr_de.lookahead import Forecast, confirm_trip, select_crane_action
+from ssr_de.three_cranes import example as three_crane_example
+from ssr_de.three_cranes import positions
 
 
 def test_paper_implementation_names():
@@ -63,7 +65,26 @@ def test_reuse(example):
         assert result["rule_ranks"] == {"close": 2, "far": 2}
 
 
-@pytest.mark.parametrize("example", [crane_example, locomotive_example])
+def test_three_crane_walkthrough():
+    result = three_crane_example()
+    assert three_crane_example("original") == result
+    assert result["rankings"] == [[1, 3], [2, 3]]
+    assert result["actions"] == [1, 2, 3]
+    trials = result["trials"]
+    assert [(r["makespan"], r["tardiness"], r["cost"]) for r in trials] == [
+        (32, 10, 52),
+        (36, 4, 44),
+        (32, 0, 32),
+    ]
+    assert result["chosen_task"] == 3
+    winner = trials[2]
+    assert winner["order"] == [3, 2, 1]
+    assert winner["gap"] == 5
+    assert positions(0, winner["path"]) == (8, 14, 22)
+    assert positions(10, winner["path"]) == (0, 18, 30)
+
+
+@pytest.mark.parametrize("example", [crane_example, locomotive_example, three_crane_example])
 def test_hybrid(example):
     pytest.importorskip("ssr_kernels")
     assert example() == example("hybrid")

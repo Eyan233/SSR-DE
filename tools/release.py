@@ -15,7 +15,7 @@ README.md CONTRIBUTING.md SECURITY.md REPRODUCIBILITY.md pyproject.toml
 native/Cargo.toml native/Cargo.lock native/build.py native/src/lib.rs
 ssr_de/__init__.py ssr_de/__main__.py ssr_de/acceleration.py ssr_de/core.py
 ssr_de/crane_rules.py ssr_de/demo.py ssr_de/discovery.py ssr_de/lookahead.py
-ssr_de/prompts.py ssr_de/scoring.py
+ssr_de/prompts.py ssr_de/scoring.py ssr_de/three_cranes.py
 tests/test_dispatch.py tests/test_rules.py tests/test_release.py tools/release.py
 dashboard/__init__.py
 dashboard/__main__.py

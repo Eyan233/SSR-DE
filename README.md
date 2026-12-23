@@ -4,19 +4,21 @@
 
 [Preprint (PDF)](paper/SSR-DE.pdf) · [Supplementary material (PDF)](paper/SSR-DE-supplement.pdf)
 
-![Figure 4 in motion. Two rules rank the same action second. Lookahead finds that it costs less than either first choice.](assets/SSR-DE_en.gif)
+![Figure 4 in motion. Three overhead cranes share a runway. C2 chooses task J3 even though both rules rank it second.](assets/SSR-DE_en.gif)
 
 [Download the English video](assets/SSR-DE_en.mp4?raw=true) · 42 s · 1080p
 
-The animation illustrates rule discovery on synthetic cases. The online decision
-uses the [worked example](ssr_de/demo.py), which ranks trips by forecast cost.
+In this [synthetic three-crane example](ssr_de/three_cranes.py), C1 and C3
+already have assignments. C2 must choose which task to serve first. Choosing
+J3 over J1 cuts total tardiness from 10 to 0 and keeps the makespan at 32.
+Run `python -m ssr_de.three_cranes` to reproduce the comparison.
 
 A soft scheduling rule returns a ranked list. A scheduler can choose a lower-ranked
 action when a short simulation predicts a better outcome. The library and the
 scorer stay fixed during online dispatch.
 
 This package implements rule retention, candidate ranking, policy updates,
-lookahead and optional Rust kernels. Two synthetic examples illustrate
+lookahead and optional Rust kernels. The quick-start examples illustrate
 overhead crane scheduling (MAPD-NC) and locomotive scheduling (MAPD-CC).
 The industrial simulators, cases, learned rules and checkpoints are private.
 See the [implementation guide](REPRODUCIBILITY.md) for the paper notation,

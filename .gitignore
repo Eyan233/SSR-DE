@@ -35,6 +35,7 @@
 !/ssr_de/lookahead.py
 !/ssr_de/prompts.py
 !/ssr_de/scoring.py
+!/ssr_de/three_cranes.py
 !/tests/test_dispatch.py
 !/tests/test_release.py
 !/tests/test_rules.py
