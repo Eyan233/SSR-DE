@@ -1,4 +1,4 @@
-# Deny by default. The public PDFs stay outside the source archive.
+# Deny by default. The papers and animations stay outside the source archive.
 *
 !/.github/
 !/.github/workflows/
@@ -15,6 +15,10 @@
 !/paper/
 !/paper/SSR-DE.pdf
 !/paper/SSR-DE-supplement.pdf
+!/assets/
+!/assets/SSR-DE_en.gif
+!/assets/SSR-DE_en.mp4
+!/assets/SSR-DE_zh.mp4
 !/REPRODUCIBILITY.md
 !/SECURITY.md
 !/native/Cargo.lock

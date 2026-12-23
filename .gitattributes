@@ -1,2 +1,4 @@
 * text=auto eol=lf
 paper/*.pdf binary
+assets/*.gif binary
+assets/*.mp4 binary

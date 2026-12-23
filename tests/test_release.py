@@ -37,14 +37,24 @@ def test_release_is_allowlisted_and_reproducible(tmp_path):
 
 
 @pytest.mark.skipif(not (ROOT / ".git").exists(), reason="Requires a Git checkout")
-def test_tracked_files_match_source_manifest_and_public_papers():
+def test_tracked_files_match_source_manifest_and_public_assets():
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
     papers = {"paper/SSR-DE.pdf", "paper/SSR-DE-supplement.pdf"}
-    assert set(tracked.decode().split("\0")[:-1]) == set(FILES) | papers
-    assert papers.isdisjoint(FILES)
+    animation = "assets/SSR-DE_en.gif"
+    videos = {"assets/SSR-DE_en.mp4", "assets/SSR-DE_zh.mp4"}
+    public = papers | videos | {animation}
+    assert set(tracked.decode().split("\0")[:-1]) == set(FILES) | public
+    assert public.isdisjoint(FILES)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    for name in papers:
-        assert f"]({name})" in readme
+    for name in public:
+        link = f"{name}?raw=true" if name in videos else name
+        assert f"]({link})" in readme
         assert not (ROOT / name).is_symlink()
         with (ROOT / name).open("rb") as stream:
-            assert stream.read(5) == b"%PDF-"
+            header = stream.read(12)
+        if name in videos:
+            assert header[4:8] == b"ftyp"
+        elif name == animation:
+            assert header.startswith(b"GIF89a")
+        else:
+            assert header.startswith(b"%PDF-")
