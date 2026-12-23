@@ -6,7 +6,7 @@
 
 ![Figure 4 in motion. Two rules rank the same action second. Lookahead finds that it costs less than either first choice.](assets/SSR-DE_en.gif)
 
-[English video](assets/SSR-DE_en.mp4?raw=true) · [中文视频](assets/SSR-DE_zh.mp4?raw=true) · 42 s · 1080p
+[Download the English video](assets/SSR-DE_en.mp4?raw=true) · 42 s · 1080p
 
 The animation illustrates rule discovery on synthetic cases. The online decision
 uses the [worked example](ssr_de/demo.py), which ranks trips by forecast cost.

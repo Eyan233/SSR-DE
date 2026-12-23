@@ -41,18 +41,18 @@ def test_tracked_files_match_source_manifest_and_public_assets():
     tracked = subprocess.check_output(["git", "ls-files", "-z"], cwd=ROOT)
     papers = {"paper/SSR-DE.pdf", "paper/SSR-DE-supplement.pdf"}
     animation = "assets/SSR-DE_en.gif"
-    videos = {"assets/SSR-DE_en.mp4", "assets/SSR-DE_zh.mp4"}
-    public = papers | videos | {animation}
+    video = "assets/SSR-DE_en.mp4"
+    public = papers | {animation, video}
     assert set(tracked.decode().split("\0")[:-1]) == set(FILES) | public
     assert public.isdisjoint(FILES)
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     for name in public:
-        link = f"{name}?raw=true" if name in videos else name
+        link = f"{name}?raw=true" if name == video else name
         assert f"]({link})" in readme
         assert not (ROOT / name).is_symlink()
         with (ROOT / name).open("rb") as stream:
             header = stream.read(12)
-        if name in videos:
+        if name == video:
             assert header[4:8] == b"ftyp"
         elif name == animation:
             assert header.startswith(b"GIF89a")
