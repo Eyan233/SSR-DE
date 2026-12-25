@@ -24,14 +24,6 @@ The industrial simulators, cases, learned rules and checkpoints are private.
 See the [implementation guide](REPRODUCIBILITY.md) for the paper notation,
 evaluation protocol and scope of the examples.
 
-## 3D scheduling simulator
-
-[Open the dashboard guide](dashboard/README.md) for the bilingual simulator.
-On Windows, run `dashboard/start.cmd` with Python, NumPy and Node.js installed.
-On other systems, run `npm ci` and `npm start` inside `dashboard/` after installing
-the Python dependencies. Choose a synthetic case and compare four solvers with
-synchronized 3D playback, events, trajectories and Gantt charts.
-
 ## Quick start
 
 Use Python 3.10 or newer in a fresh virtual environment. Run these commands from
